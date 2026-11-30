@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-11-30 — Markdown
+
+<!-- open -->
+
+- Security: mdex, the library that turns Markdown into pages, moves from 0.14.6 to 0.15.0 for the ten advisories published against it on 30 Nov (CVE-2026-129522, CVE-2026-131906, CVE-2026-134915, CVE-2026-134916, CVE-2026-135699, CVE-2026-135775, CVE-2026-136129, CVE-2026-136130, CVE-2026-136268 and CVE-2026-137162). Every page written in Markdown, the blog and this changelog included, reads the same as before.
+
 ## 2026-11-19 — Connect
 
 <!-- open -->

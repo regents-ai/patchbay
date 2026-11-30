@@ -104,7 +104,10 @@ defmodule Patchbay.MixProject do
       {:jsv, "~> 0.27"},
       {:logger_json, "~> 7.0"},
       {:error_tracker, "~> 0.9"},
-      {:mdex, "== 0.14.6"},
+      # regent_blog at @elixir_utils_ref names mdex 0.14.6, which the advisories of
+      # 30 Nov 2026 are open against, so this pin decides. Drop `override` when the
+      # ref moves to a commit whose blog/mix.exs names 0.15.0.
+      {:mdex, "== 0.15.0", override: true},
       # Reads a form a site's page marks as a tool as a browser does
       # (`Patchbay.Assist.PageTools`); regent_blog uses the same copy.
       {:floki, "~> 0.38"},
