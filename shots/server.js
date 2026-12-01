@@ -18,7 +18,7 @@ const LOAD_TIMEOUT_MS = 25_000;
 // Time for late fonts, images and cookie banners to settle after the load.
 const SETTLE_MS = 1_500;
 // The longest one picture may take once the browser is up, start to finish.
-// Patchbay stops waiting for its answer at 60 seconds.
+// Patchbay stops waiting for its answer at 75 seconds (cold start + this limit).
 const PICTURE_LIMIT_MS = 40_000;
 const MAX_BODY_BYTES = 4_096;
 
@@ -28,7 +28,7 @@ const MAX_BODY_BYTES = 4_096;
 const launching = puppeteer.launch({
   executablePath: "/usr/bin/chromium",
   pipe: true,
-  args: ["--disable-dev-shm-usage", "--hide-scrollbars", "--mute-audio"],
+  args: ["--disable-dev-shm-usage", "--disable-gpu", "--hide-scrollbars", "--mute-audio"],
 });
 
 // The page answered with an error status, so a picture would show its error page.
@@ -79,8 +79,19 @@ async function shoot(url) {
       step = "loading the page";
       // The answer to the last address in any chain of redirects.
       const response = await page.goto(url, { waitUntil: "load", timeout: LOAD_TIMEOUT_MS });
+      if (!response) throw new Error("no response");
       if (response.status() >= 400) throw new PageRefused(response.status());
       await new Promise((resolve) => setTimeout(resolve, SETTLE_MS));
+      // Pause autoplaying videos and active animations so heavy media pages
+      // do not starve the single-vCPU software compositor during capture.
+      await page
+        .evaluate(() => {
+          for (const video of document.querySelectorAll("video")) video.pause();
+          if (typeof document.getAnimations === "function") {
+            for (const anim of document.getAnimations()) anim.pause();
+          }
+        })
+        .catch(() => {});
       step = "taking the picture";
       return await page.screenshot({ type: "webp", quality: 80 });
     } finally {
@@ -139,7 +150,10 @@ const server = http.createServer(async (req, res) => {
     if (error instanceof PageRefused) {
       res.writeHead(422, { "content-type": "application/json" }).end(JSON.stringify({ page_status: error.status }));
     } else {
-      res.writeHead(502).end();
+      // Marks a 502 from a live screenshot machine whose browser could not load
+      // the target page (vs a Fly proxy 502 when the machine itself crashed),
+      // without leaking internal error details or distinguishing blocked IPs.
+      res.writeHead(502, { "x-shots-result": "page-failed" }).end();
     }
   }
 });
