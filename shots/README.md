@@ -23,8 +23,10 @@ taken one at a time.
 
 One picture has 40 seconds from the moment its turn begins. Past that the
 browser is taken to be stuck: the server logs `no picture of <address>: stuck
-<step> for 40 s, restarting`, exits, and Fly starts the machine again, so the
-call that was waiting ends without an answer and Patchbay's job retries it.
+<step> for 40 s, restarting`, answers that call with `502` and
+`x-shots-result: page-failed` (so Fly does not log a dropped connection and
+Patchbay backs off for a day instead of retrying the same stuck page), and
+exits so Fly starts a fresh machine for the next picture.
 Before 21 November a stuck picture held every later one behind it until the
 machine was restarted by hand.
 
