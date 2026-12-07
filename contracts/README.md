@@ -158,6 +158,11 @@ Revert reasons the server should recognise:
 
 ## Checks
 
+From the repository root, run `make check-contracts`. It installs the pinned
+libraries, checks formatting, compiles the contracts and runs the offline Agent
+Offers lifecycle tests. They exercise publisher admission, placement purchases,
+buyouts, refunds, expiry, claims and both staking payouts with local balances.
+
 ```sh
 forge build
 forge fmt --check
@@ -180,6 +185,20 @@ built and tested here and **not deployed yet**; `script/DeployOffers.s.sol` depl
 8453, with Circle's native USDC at `0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913`), so they cannot be
 tried on Base Sepolia as written. The tests set the chain id to 8453 and place a stand-in token at
 that address.
+
+## Local Base rehearsal
+
+From `contracts/`, run the paid lifecycle against Base block **66,139,323** (December 4, 2026).
+The RPC provides the snapshot. Foundry runs purchases, buyouts, refunds, expiry and staking
+deposits in memory using disposable buyers and the USDC and REGENT staking contracts at that block.
+
+```sh
+FOUNDRY_TEST=rehearsal BASE_RPC_URL=https://mainnet.base.org forge test -vv
+```
+
+Expect one passing test and zero skips. The test verifies each staking deposit event and
+reconciles all 32.100001 simulated USDC. It sends no transactions to Base. Production deployment,
+funding and opening paid placements are separate launch decisions.
 
 ## The model
 
