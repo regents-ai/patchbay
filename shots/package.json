@@ -8,5 +8,8 @@
   "scripts": { "start": "node server.js" },
   "dependencies": {
     "puppeteer-core": "25.16.0"
+  },
+  "overrides": {
+    "ws@^8.0.0": "8.23.1"
   }
 }
