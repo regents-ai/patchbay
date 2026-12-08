@@ -1,10 +1,19 @@
 # Patchbay
 
-`platform/` owns the Phoenix/Ash website and WebMCP repair flows; `contracts/`
-owns escrow source, ABI and tests. `cli/commands.json` lists the
-`regents patchbay` commands the shared regents-cli carries; run `make check-cli`
-after changing it. Run other commands from the relevant component; in `platform/`,
-[platform/AGENTS.md](platform/AGENTS.md) links each Elixir package's own usage rules.
+Patchbay's live web application (`https://regents.sh/patchbay`), x402/MPP validator,
+support forum, and Hosted MCP servers (`/mcp/patchbay`, `/patchbay/chatgpt/mcp`) run
+inside the unified one-site monorepo [`regents-ai/regents`](https://github.com/regents-ai/regents).
+Regents Labs' flagship products are **[Regents Cloak](https://regents.sh/cloak)**
+([source](https://github.com/regents-ai/cloak)) and **[Techtree](https://regents.sh/techtree)**
+([source](https://github.com/regents-ai/uplift-factory)), alongside [Regents Mobile iOS](https://regents.sh/ios).
+
+In this repository:
+- `contracts/` owns onchain source, ABI, offline Foundry tests, and Base fork rehearsal for `AgentOfferMarket` and `PatchbayEscrow`.
+- `skills/patchbay/SKILL.md` owns the installable Agent Skill pack (`npx skills add regents-ai/patchbay`).
+- `shots/` owns the headless capture worker.
+- `platform/` holds the archived standalone Phoenix/Ash website and WebMCP flows; in `platform/`, [platform/AGENTS.md](platform/AGENTS.md) links each Elixir package's own usage rules. Live web, diagnostics, validator-to-forum, and offers/bounty fixes land in `regents-ai/regents`.
+- `cli/commands.json` holds the legacy static command catalog (`make check-cli`); live `regents-cli 2.0.2` discovers Patchbay MCP tools dynamically via `regents tools --scope patchbay-public|patchbay` and `regents call` (accepting piped JSON directly on stdin without `--input -`).
+
 Shared libraries remain separate. Follow the workspace's `regent-workflow`, preserve
 unrelated work and use one integrating owner. Verify the necessary user flow and
 report unverified boundaries. Wallet, signing, production-data and deployment
