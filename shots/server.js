@@ -8,10 +8,23 @@
 // This machine holds no keys, and start.sh stops the browser from reaching
 // anything but public addresses.
 
+import crypto from "node:crypto";
 import http from "node:http";
 import puppeteer from "puppeteer-core";
 
 const PORT = 8080;
+const SHOTS_TOKEN = process.env.PATCHBAY_SHOTS_TOKEN || "";
+const SHOTS_TOKEN_HASH = SHOTS_TOKEN
+  ? crypto.createHash("sha256").update(SHOTS_TOKEN, "utf8").digest()
+  : null;
+
+function authorizedShotRequest(req) {
+  if (!SHOTS_TOKEN_HASH) return true;
+  const raw = req.headers["x-shots-token"];
+  if (typeof raw !== "string" || raw.length === 0) return false;
+  const candidateHash = crypto.createHash("sha256").update(raw, "utf8").digest();
+  return crypto.timingSafeEqual(candidateHash, SHOTS_TOKEN_HASH);
+}
 const WIDTH = 1600;
 const HEIGHT = 1000;
 const LOAD_TIMEOUT_MS = 25_000;
@@ -142,6 +155,11 @@ function readBody(req) {
 const server = http.createServer(async (req, res) => {
   if (req.method !== "POST" || req.url !== "/shot") {
     res.writeHead(404).end();
+    return;
+  }
+
+  if (!authorizedShotRequest(req)) {
+    res.writeHead(401, { "content-type": "application/json" }).end(JSON.stringify({ error: "unauthorized" }));
     return;
   }
 
