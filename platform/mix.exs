@@ -46,6 +46,7 @@ defmodule Patchbay.MixProject do
     [
       {:regent_oauth,
        git: @elixir_utils, ref: @elixir_utils_ref, sparse: "oauth", override: true},
+      {:boruta, "== 2.3.9", override: true},
       {:regent_mcp_agents, git: @elixir_utils, ref: @elixir_utils_ref, sparse: "mcp_agents"},
       {:regent_ui, git: @design_system, ref: @design_system_ref, sparse: "regent_ui"},
       {:regent_blog, git: @elixir_utils, ref: @elixir_utils_ref, sparse: "blog"},
@@ -97,7 +98,7 @@ defmodule Patchbay.MixProject do
       {:peep, "~> 5.0"},
       {:telemetry_poller, "~> 1.3"},
       # 3.1.1 has the EEF-CVE-2026-97853 advisory in Decimal.round/3.
-      {:decimal, "== 3.2.0"},
+      {:decimal, "== 3.2.1"},
       {:jason, "~> 1.2"},
       # Checks a hosted tool's arguments against its input schema in the manifest
       # (`PatchbayWeb.MCP.Arguments`).
